@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NZ 10-Day Road Trip (13–22 Dec)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  :root {
+    --teal: #0f766e; --teal-lt: #f0fdfa; --bg: #f8fafc; --card: #ffffff;
+    --ink: #0f172a; --muted: #64748b; --line: #e2e8f0; --amber: #b45309; --amber-bg: #fef3c7;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+  body { background: var(--bg); color: var(--ink); font-size: 14px; line-height: 1.45; }
+  header { position: sticky; top: 0; z-index: 500; background: var(--card); border-bottom: 1px solid var(--line); }
+  .top-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; }
+  .title { font-size: 15px; font-weight: 700; color: var(--ink); }
+  .sub { font-size: 11px; color: var(--muted); }
+  .status-pill { font-size: 11px; font-weight: 600; padding: 4px 8px; border-radius: 999px; background: var(--teal-lt); color: var(--teal); border: 1px solid #99f6e4; white-space: nowrap; }
+  .status-pill.warn { background: var(--amber-bg); color: var(--amber); border-color: #fde68a; }
+  .pills { display: flex; gap: 6px; overflow-x: auto; padding: 0 12px 10px; scrollbar-width: none; }
+  .pills::-webkit-scrollbar { display: none; }
+  .pill { flex: 0 0 auto; border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 999px; padding: 5px 11px; font-size: 12px; font-weight: 600; cursor: pointer; }
+  .pill.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .map-wrap { position: relative; height: 245px; background: #e0f2fe; border-bottom: 1px solid var(--line); overflow: hidden; }
+  #map, #svg-map { width: 100%; height: 100%; }
+  #svg-map { display: none; }
+  .map-btn { position: absolute; top: 8px; right: 8px; z-index: 450; background: rgba(255,255,255,.94); border: 1px solid #cbd5e1; border-radius: 8px; padding: 5px 9px; font-size: 11px; font-weight: 600; color: var(--ink); cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+  .main { max-width: 760px; margin: 0 auto; padding: 12px; }
+  .day-banner { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .day-h { font-size: 14px; font-weight: 700; }
+  .day-meta { font-size: 12px; color: var(--muted); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 11px 12px; margin-bottom: 9px; }
+  .card.done { opacity: .62; }
+  .card-top { display: flex; align-items: flex-start; gap: 10px; }
+  .num { width: 24px; height: 24px; border-radius: 50%; background: var(--teal); color: #fff; font-size: 12px; font-weight: 700; display: grid; place-items: center; flex-shrink: 0; margin-top: 1px; cursor: pointer; }
+  .card-body { flex: 1; min-width: 0; }
+  .stitle { font-weight: 700; font-size: 14px; }
+  .card.done .stitle { text-decoration: line-through; }
+  .sinfo { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .snote { margin-top: 6px; font-size: 12px; color: #334155; background: #f8fafc; border-left: 2px solid var(--teal); padding: 4px 8px; border-radius: 4px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .btn { border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 8px; padding: 4px 9px; font-size: 11px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
+  .btn.primary { background: var(--teal-lt); color: var(--teal); border-color: #99f6e4; }
+  .note-box { margin-top: 8px; display: none; gap: 6px; }
+  .note-box.open { display: flex; }
+  .note-box input { flex: 1; border: 1px solid #cbd5e1; border-radius: 8px; padding: 6px 8px; font-size: 12px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="top-bar">
+    <div>
+      <div class="title">NZ 10-Day Road Trip</div>
+      <div class="sub">13 Dec (1am AKL) → 22 Dec (4pm CHC)</div>
+    </div>
+    <div id="status-pill" class="status-pill">3 People · Car</div>
+  </div>
+  <div id="day-pills" class="pills"></div>
+</header>
+
+<div class="map-wrap">
+  <div id="map"></div>
+  <svg id="svg-map" viewBox="0 0 360 440" preserveAspectRatio="xMidYMid meet">
+    <rect width="360" height="440" fill="#e0f2fe"/>
+    <path d="M196 26 L214 48 L232 78 L254 96 L282 104 L274 134 L256 164 L238 198 L218 214 L204 196 L194 166 L186 138 L206 118 L212 88 L192 54 Z" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/>
+    <path d="M198 224 L216 238 L206 272 L182 312 L164 342 L154 374 L126 402 L94 414 L68 398 L72 368 L104 332 L144 288 L178 246 Z" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/>
+    <g id="svg-lines"></g>
+    <g id="svg-pins"></g>
+  </svg>
+  <button id="map-toggle" class="map-btn" type="button">SVG Map</button>
+</div>
+
+<main class="main">
+  <div id="day-banner" class="day-banner"></div>
+  <div id="stops-list"></div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const DAYS = [
+  { d:1, dt:"13 Dec (Sun)", group:"3 People (2F, 1M)", car:"Car Active", sum:"1am arrival, rest/drive ~3h, stay Rotorua holiday park.", stops:[
+    { id:"d1s1", name:"Auckland Airport", time:"1:00 AM", info:"Arrive, rest/refresh, pick up rental car", lat:-37.0082, lng:174.7917 },
+    { id:"d1s2", name:"Rotorua Holiday Park", time:"Afternoon/Eve", info:"~3h drive south · Stay Night 1 (3 people, Car)", lat:-38.1368, lng:176.2497 }
+  ]},
+  { d:2, dt:"14 Dec (Mon)", group:"3 People (2F, 1M)", car:"Car Active", sum:"Head to Lake Taupo base (Night 1/2) via Huka Falls.", stops:[
+    { id:"d2s1", name:"Rotorua", time:"Morning", info:"Geothermal sights & coffee before heading south", lat:-38.1368, lng:176.2497 },
+    { id:"d2s2", name:"Huka Falls", time:"Midday", info:"Quick stop along Waikato River north of Taupo", lat:-38.6478, lng:176.0916 },
+    { id:"d2s3", name:"Lake Taupo Base", time:"Afternoon", info:"Check in Night 1 of 2 (3 people, Car)", lat:-38.6857, lng:176.0702 }
+  ]},
+  { d:3, dt:"15 Dec (Tue)", group:"3 People (2F, 1M)", car:"Car Active", sum:"Hobbiton at 3:30 PM (~1.5h each way), stay Night 2/2 in Taupo.", stops:[
+    { id:"d3s1", name:"Lake Taupo", time:"By 1:15 PM", info:"Depart Taupo (~1.5h drive to Matamata)", lat:-38.6857, lng:176.0702 },
+    { id:"d3s2", name:"Hobbiton Movie Set", time:"3:30 PM Tour", info:"Confirmed 3:30 PM slot · ~2.5h tour", lat:-37.8721, lng:175.6829 },
+    { id:"d3s3", name:"Lake Taupo Base", time:"Evening", info:"Return ~1.5h · Stay Night 2 of 2 in Taupo", lat:-38.6857, lng:176.0702 }
+  ]},
+  { d:4, dt:"16 Dec (Wed)", group:"3 People (2F, 1M)", car:"Car Active", sum:"Drive ~4.5h south, stay Greater Wellington holiday park.", stops:[
+    { id:"d4s1", name:"Lake Taupo", time:"Morning", info:"Depart south toward Wellington (~4.5h)", lat:-38.6857, lng:176.0702 },
+    { id:"d4s2", name:"Wellington", time:"Late Afternoon", info:"Stay Greater Wellington holiday park (3 people, Car)", lat:-41.2865, lng:174.7762 }
+  ]},
+  { d:5, dt:"17 Dec (Thu)", group:"3 People (2F, 1M)", car:"Car Active", sum:"Cook Strait ferry + ~2.5h coastal drive, stay Kaikoura.", stops:[
+    { id:"d5s1", name:"Wellington Ferry", time:"Morning", info:"Cross Cook Strait with car + 3 passengers", lat:-41.2785, lng:174.7820 },
+    { id:"d5s2", name:"Picton", time:"Midday", info:"Arrive South Island & start coastal drive south", lat:-41.2930, lng:173.9738 },
+    { id:"d5s3", name:"Kaikoura", time:"Afternoon/Eve", info:"~2.5h drive south · Stay Kaikoura (3 people, Car)", lat:-42.4008, lng:173.6817 }
+  ]},
+  { d:6, dt:"18 Dec (Fri)", group:"3 People (2F, 1M)", car:"Car Active", sum:"Drive ~3.5h via Banks Peninsula, stay Akaroa Night 1/2.", stops:[
+    { id:"d6s1", name:"Kaikoura", time:"Morning", info:"Depart south past Christchurch (~3.5h total)", lat:-42.4008, lng:173.6817 },
+    { id:"d6s2", name:"Akaroa", time:"Afternoon", info:"Via Banks Peninsula · Stay Akaroa Night 1 of 2", lat:-43.8037, lng:172.9685 }
+  ]},
+  { d:7, dt:"19 Dec (Sat)", group:"3 People (2F, 1M)", car:"Car Active", sum:"Full day in Akaroa, stay Night 2/2.", stops:[
+    { id:"d7s1", name:"Akaroa Harbour", time:"Morning/Day", info:"Harbour cruise, coast walks & bays", lat:-43.8037, lng:172.9685 },
+    { id:"d7s2", name:"Akaroa Village", time:"Afternoon/Eve", info:"Cafes & village · Stay Night 2 of 2 (last night w/ 3)", lat:-43.8050, lng:172.9660 }
+  ]},
+  { d:8, dt:"20 Dec (Sun)", group:"2 Girls Only", car:"Return Car PM", sum:"Drive ~1.5h, drop off car by evening, switch to 2 girls.", stops:[
+    { id:"d8s1", name:"Akaroa", time:"Morning", info:"Drive ~1.5h back to Christchurch", lat:-43.8037, lng:172.9685 },
+    { id:"d8s2", name:"Christchurch", time:"By Evening", info:"Return rental car · Switch to 2 girls only", lat:-43.5321, lng:172.6362 }
+  ]},
+  { d:9, dt:"21 Dec (Mon)", group:"2 Girls Only", car:"No Car", sum:"Car-free day · Metro bus / walking in Christchurch.", stops:[
+    { id:"d9s1", name:"Christchurch Botanic Gardens", time:"Morning", info:"No car · Walk or Metro bus", lat:-43.5297, lng:172.6205 },
+    { id:"d9s2", name:"Riverside Market", time:"Afternoon/Eve", info:"Central Christchurch dining & stroll (2 girls, No car)", lat:-43.5328, lng:172.6350 }
+  ]},
+  { d:10, dt:"22 Dec (Tue)", group:"2 Girls Only", car:"No Car", sum:"Flight at 4:00 PM from Christchurch Airport.", stops:[
+    { id:"d10s1", name:"Christchurch City", time:"Morning/Early PM", info:"No car · Head out ~2h before flight", lat:-43.5321, lng:172.6362 },
+    { id:"d10s2", name:"Christchurch Airport", time:"4:00 PM Flight", info:"Metro bus / shuttle · Depart at 4:00 PM", lat:-43.4894, lng:172.5322 }
+  ]}
+];
+
+const KEY = "nz_trip_2026_state_v1";
+let state = JSON.parse(localStorage.getItem(KEY) || '{"done":{},"notes":{}}');
+let sel = 1, useSvg = false, map, layerGroup;
+
+const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+
+function renderPills() {
+  const el = document.getElementById("day-pills");
+  const allBtn = `<button class="pill ${sel==="all"?"active":""}" data-d="all">All</button>`;
+  const dayBtns = DAYS.map(x => `<button class="pill ${sel===x.d?"active":""}" data-d="${x.d}">D${x.d} · ${x.dt.split(" ")[0]}</button>`).join("");
+  el.innerHTML = allBtn + dayBtns;
+  el.querySelectorAll(".pill").forEach(b => b.onclick = () => {
+    const v = b.dataset.d;
+    sel = v === "all" ? "all" : Number(v);
+    render();
+  });
+}
+
+function renderBannerAndStops() {
+  const pill = document.getElementById("status-pill");
+  const banner = document.getElementById("day-banner");
+  const list = document.getElementById("stops-list");
+
+  if (sel === "all") {
+    pill.textContent = "13–22 Dec · 10 Days";
+    pill.className = "status-pill";
+    banner.innerHTML = `<div><div class="day-h">All 10 Days Overview</div><div class="day-meta">3 people & car 13–19 Dec · Car returned 20 Dec · 2 girls & no car 21–22 Dec</div></div>`;
+    list.innerHTML = DAYS.map(x => `
+      <div class="card">
+        <div class="day-h">Day ${x.d} · ${x.dt}</div>
+        <div class="sinfo">${x.group} · ${x.car} — ${x.sum}</div>
+        <div class="actions"><button class="btn primary" onclick="jumpDay(${x.d})">Open Day ${x.d}</button></div>
+      </div>`).join("");
+    return;
+  }
+
+  const day = DAYS.find(x => x.d === sel);
+  const noCar = day.car === "No Car" || day.car === "Return Car PM";
+  pill.textContent = `${day.group.split(" ")[0]} ${day.group.includes("Girls")?"Girls":"People"} · ${day.car}`;
+  pill.className = "status-pill" + (noCar ? " warn" : "");
+  banner.innerHTML = `<div><div class="day-h">Day ${day.d} · ${day.dt}</div><div class="day-meta">${day.sum}</div></div>`;
+
+  list.innerHTML = day.stops.map((s, i) => {
+    const done = !!state.done[s.id];
+    const note = state.notes[s.id] || "";
+    const gmaps = `https://www.google.com/maps/search/?api=1&query=${s.lat},${s.lng}`;
+    return `
+      <div class="card ${done?"done":""}" id="card-${s.id}">
+        <div class="card-top">
+          <div class="num" onclick="focusStop(${s.lat},${s.lng})" title="Locate">${i+1}</div>
+          <div class="card-body">
+            <div class="stitle">${s.name}</div>
+            <div class="sinfo">${s.time} · ${s.info}</div>
+            ${note ? `<div class="snote">📝 ${note.replace(/</g,"&lt;")}</div>` : ""}
+            <div class="actions">
+              <button class="btn primary" onclick="focusStop(${s.lat},${s.lng})">Map</button>
+              <a class="btn" href="${gmaps}" target="_blank" rel="noopener">Google Maps</a>
+              <button class="btn" onclick="toggleDone('${s.id}')">${done?"Undo":"Done"}</button>
+              <button class="btn" onclick="openNote('${s.id}')">${note?"Edit Note":"+ Note"}</button>
+            </div>
+            <div class="note-box" id="nb-${s.id}">
+              <input id="ni-${s.id}" value="${note.replace(/"/g,"&quot;")}" placeholder="Add note or booking ref...">
+              <button class="btn primary" onclick="saveNote('${s.id}')">Save</button>
+            </div>
+          </div>
+        </div>
+      </div>`;
+  }).join("");
+}
+
+window.jumpDay = d => { sel = d; render(); };
+window.toggleDone = id => { state.done[id] = !state.done[id]; save(); renderBannerAndStops(); };
+window.openNote = id => {
+  const box = document.getElementById("nb-" + id);
+  box.classList.toggle("open");
+  document.getElementById("ni-" + id).focus();
+};
+window.saveNote = id => {
+  state.notes[id] = document.getElementById("ni-" + id).value.trim();
+  save();
+  renderBannerAndStops();
+};
+window.focusStop = (lat, lng) => {
+  if (!useSvg && map) map.setView([lat, lng], 12);
+  document.querySelector(".map-wrap").scrollIntoView({ behavior: "smooth", block: "nearest" });
+};
+
+function projSvg(lat, lng) {
+  const x = ((lng - 166.5) / (178.6 - 166.5)) * 270 + 45;
+  const y = ((-34.4 - lat) / (-34.4 - -47.3)) * 396 + 22;
+  return [x.toFixed(1), y.toFixed(1)];
+}
+
+function drawSvg() {
+  const lines = document.getElementById("svg-lines"), pins = document.getElementById("svg-pins");
+  lines.innerHTML = ""; pins.innerHTML = "";
+  const list = sel === "all" ? DAYS.flatMap(d => d.stops.map((s, idx) => ({ s, lbl: `D${d.d}` }))) : DAYS.find(d => d.d === sel).stops.map((s, idx) => ({ s, lbl: String(idx + 1) }));
+  const pts = list.map(x => ({ ...x, xy: projSvg(x.s.lat, x.s.lng) }));
+  if (pts.length > 1) {
+    lines.innerHTML = `<polyline fill="none" stroke="#0f766e" stroke-width="2.5" stroke-linejoin="round" points="${pts.map(p => p.xy.join(",")).join(" ")}"/>`;
+  }
+  pins.innerHTML = pts.map(p => `
+    <g onclick="focusStop(${p.s.lat},${p.s.lng})" style="cursor:pointer">
+      <circle cx="${p.xy[0]}" cy="${p.xy[1]}" r="9" fill="#0f766e" stroke="#fff" stroke-width="1.8"/>
+      <text x="${p.xy[0]}" y="${Number(p.xy[1])+3}" text-anchor="middle" fill="#fff" font-size="8.5" font-weight="700">${p.lbl}</text>
+    </g>`).join("");
+}
+
+function drawLeaflet() {
+  if (!map || useSvg) return;
+  layerGroup.clearLayers();
+  const list = sel === "all" ? DAYS.flatMap(d => d.stops.map(s => ({ s, lbl: `D${d.d}` }))) : DAYS.find(d => d.d === sel).stops.map((s, i) => ({ s, lbl: String(i + 1) }));
+  const coords = list.map(x => [x.s.lat, x.s.lng]);
+  if (coords.length > 1) L.polyline(coords, { color: "#0f766e", weight: 3.5 }).addTo(layerGroup);
+  list.forEach(({ s, lbl }) => {
+    const icon = L.divIcon({ className: "", html: `<div style="background:#0f766e;color:#fff;font-weight:700;font-size:11px;min-width:22px;height:22px;padding:0 4px;border-radius:999px;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3)">${lbl}</div>`, iconSize: [22, 22], iconAnchor: [11, 11] });
+    L.marker([s.lat, s.lng], { icon }).bindPopup(`<b>${s.name}</b><br>${s.time}`).addTo(layerGroup);
+  });
+  if (coords.length) map.fitBounds(coords, { padding: [24, 24], maxZoom: 12 });
+}
+
+function setMapMode(svg) {
+  useSvg = svg;
+  document.getElementById("map").style.display = svg ? "none" : "block";
+  document.getElementById("svg-map").style.display = svg ? "block" : "none";
+  document.getElementById("map-toggle").textContent = svg ? "Tile Map" : "SVG Map";
+  renderMap();
+}
+
+function renderMap() {
+  if (useSvg || !map) drawSvg();
+  else { map.invalidateSize(); drawLeaflet(); }
+}
+
+function render() {
+  renderPills();
+  renderBannerAndStops();
+  renderMap();
+}
+
+document.getElementById("map-toggle").onclick = () => setMapMode(!useSvg);
+
+window.addEventListener("DOMContentLoaded", () => {
+  render();
+  if (typeof L !== "undefined") {
+    map = L.map("map", { zoomControl: false }).setView([-41.2, 174.5], 5);
+    layerGroup = L.layerGroup().addTo(map);
+    let tileOk = false;
+    const tl = L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", { maxZoom: 18, subdomains: "abcd" });
+    tl.on("tileload", () => { tileOk = true; });
+    tl.on("tileerror", () => { if (!tileOk) setMapMode(true); });
+    tl.addTo(map);
+    setTimeout(() => { if (!tileOk) setMapMode(true); }, 2500);
+    drawLeaflet();
+  } else {
+    setMapMode(true);
+  }
+});
+</script>
+</body>
+</html>
