@@ -1,287 +1,1185 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NZ 10-Day Road Trip (13–22 Dec)</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
-<style>
-  :root {
-    --teal: #0f766e; --teal-lt: #f0fdfa; --bg: #f8fafc; --card: #ffffff;
-    --ink: #0f172a; --muted: #64748b; --line: #e2e8f0; --amber: #b45309; --amber-bg: #fef3c7;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-  body { background: var(--bg); color: var(--ink); font-size: 14px; line-height: 1.45; }
-  header { position: sticky; top: 0; z-index: 500; background: var(--card); border-bottom: 1px solid var(--line); }
-  .top-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; }
-  .title { font-size: 15px; font-weight: 700; color: var(--ink); }
-  .sub { font-size: 11px; color: var(--muted); }
-  .status-pill { font-size: 11px; font-weight: 600; padding: 4px 8px; border-radius: 999px; background: var(--teal-lt); color: var(--teal); border: 1px solid #99f6e4; white-space: nowrap; }
-  .status-pill.warn { background: var(--amber-bg); color: var(--amber); border-color: #fde68a; }
-  .pills { display: flex; gap: 6px; overflow-x: auto; padding: 0 12px 10px; scrollbar-width: none; }
-  .pills::-webkit-scrollbar { display: none; }
-  .pill { flex: 0 0 auto; border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 999px; padding: 5px 11px; font-size: 12px; font-weight: 600; cursor: pointer; }
-  .pill.active { background: var(--teal); color: #fff; border-color: var(--teal); }
-  .map-wrap { position: relative; height: 245px; background: #e0f2fe; border-bottom: 1px solid var(--line); overflow: hidden; }
-  #map, #svg-map { width: 100%; height: 100%; }
-  #svg-map { display: none; }
-  .map-btn { position: absolute; top: 8px; right: 8px; z-index: 450; background: rgba(255,255,255,.94); border: 1px solid #cbd5e1; border-radius: 8px; padding: 5px 9px; font-size: 11px; font-weight: 600; color: var(--ink); cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
-  .main { max-width: 760px; margin: 0 auto; padding: 12px; }
-  .day-banner { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-  .day-h { font-size: 14px; font-weight: 700; }
-  .day-meta { font-size: 12px; color: var(--muted); }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 11px 12px; margin-bottom: 9px; }
-  .card.done { opacity: .62; }
-  .card-top { display: flex; align-items: flex-start; gap: 10px; }
-  .num { width: 24px; height: 24px; border-radius: 50%; background: var(--teal); color: #fff; font-size: 12px; font-weight: 700; display: grid; place-items: center; flex-shrink: 0; margin-top: 1px; cursor: pointer; }
-  .card-body { flex: 1; min-width: 0; }
-  .stitle { font-weight: 700; font-size: 14px; }
-  .card.done .stitle { text-decoration: line-through; }
-  .sinfo { font-size: 12px; color: var(--muted); margin-top: 2px; }
-  .snote { margin-top: 6px; font-size: 12px; color: #334155; background: #f8fafc; border-left: 2px solid var(--teal); padding: 4px 8px; border-radius: 4px; }
-  .actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-  .btn { border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 8px; padding: 4px 9px; font-size: 11px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
-  .btn.primary { background: var(--teal-lt); color: var(--teal); border-color: #99f6e4; }
-  .note-box { margin-top: 8px; display: none; gap: 6px; }
-  .note-box.open { display: flex; }
-  .note-box input { flex: 1; border: 1px solid #cbd5e1; border-radius: 8px; padding: 6px 8px; font-size: 12px; }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NZ 10-Day Road Trip Itinerary (13–22 Dec 2026)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Smooth tap targets and clean scrollbar hiding on horizontal day selector */
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
 </head>
-<body>
-<header>
-  <div class="top-bar">
-    <div>
-      <div class="title">NZ 10-Day Road Trip</div>
-      <div class="sub">13 Dec (1am AKL) → 22 Dec (4pm CHC)</div>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+  <!-- Top Sticky Header & Funliday-Style Day Pills -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-3xl mx-auto px-3 sm:px-5 pt-3 pb-2">
+      <!-- App Title + Primary View Switcher -->
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 flex items-center gap-2">
+            <span>New Zealand Road Trip</span>
+            <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200">13–22 Dec 2026</span>
+          </h1>
+          <p class="text-xs text-slate-500">Auckland (13 Dec, 1:00 AM) → Christchurch (22 Dec, 4:00 PM)</p>
+        </div>
+
+        <!-- Main Tab Switcher: Itinerary Timeline vs. Holiday Parks & Checklist -->
+        <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200" role="tablist" aria-label="Itinerary Views">
+          <button
+            id="tab-timeline"
+            type="button"
+            role="tab"
+            aria-selected="true"
+            class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-teal-700 shadow-sm transition cursor-pointer"
+          >
+            Timeline
+          </button>
+          <button
+            id="tab-stays"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer"
+          >
+            Holiday Parks &amp; Checklist
+          </button>
+        </div>
+      </div>
+
+      <!-- Live Group & Car Status Strip -->
+      <div id="status-strip" class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-teal-50/90 border border-teal-200/80 text-xs mb-2.5">
+        <div class="flex flex-wrap items-center gap-2 font-semibold text-teal-900">
+          <span id="status-group">3 Travelers (2 Women, 1 Man)</span>
+          <span class="text-teal-400">•</span>
+          <span id="status-car">Rental Car Active</span>
+        </div>
+        <div id="status-note" class="text-[11px] font-medium text-teal-700"></div>
+      </div>
+
+      <!-- Horizontal Swipeable Day Pill Bar -->
+      <nav id="day-pills-bar" aria-label="Day Selector" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+        <!-- Populated dynamically by JS -->
+      </nav>
     </div>
-    <div id="status-pill" class="status-pill">3 People · Car</div>
-  </div>
-  <div id="day-pills" class="pills"></div>
-</header>
+  </header>
 
-<div class="map-wrap">
-  <div id="map"></div>
-  <svg id="svg-map" viewBox="0 0 360 440" preserveAspectRatio="xMidYMid meet">
-    <rect width="360" height="440" fill="#e0f2fe"/>
-    <path d="M196 26 L214 48 L232 78 L254 96 L282 104 L274 134 L256 164 L238 198 L218 214 L204 196 L194 166 L186 138 L206 118 L212 88 L192 54 Z" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/>
-    <path d="M198 224 L216 238 L206 272 L182 312 L164 342 L154 374 L126 402 L94 414 L68 398 L72 368 L104 332 L144 288 L178 246 Z" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/>
-    <g id="svg-lines"></g>
-    <g id="svg-pins"></g>
-  </svg>
-  <button id="map-toggle" class="map-btn" type="button">SVG Map</button>
-</div>
+  <!-- Main Content Area -->
+  <main class="flex-1 max-w-3xl w-full mx-auto px-3 sm:px-5 py-4 sm:py-6">
+    <!-- Toast Banner for User Feedback (replaces alert()) -->
+    <div id="toast-banner" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-lg border border-slate-700">
+      <span id="toast-message"></span>
+    </div>
 
-<main class="main">
-  <div id="day-banner" class="day-banner"></div>
-  <div id="stops-list"></div>
-</main>
+    <!-- VIEW 1: VERTICAL TIMELINE -->
+    <section id="view-timeline" aria-label="Day-by-Day Itinerary">
+      <!-- Day Summary Header Card -->
+      <div id="day-summary-card" class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm mb-4">
+        <!-- Populated dynamically -->
+      </div>
 
-<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
-<script>
-const DAYS = [
-  { d:1, dt:"13 Dec (Sun)", group:"3 People (2F, 1M)", car:"Car Active", sum:"1am arrival, rest/drive ~3h, stay Rotorua holiday park.", stops:[
-    { id:"d1s1", name:"Auckland Airport", time:"1:00 AM", info:"Arrive, rest/refresh, pick up rental car", lat:-37.0082, lng:174.7917 },
-    { id:"d1s2", name:"Rotorua Holiday Park", time:"Afternoon/Eve", info:"~3h drive south · Stay Night 1 (3 people, Car)", lat:-38.1368, lng:176.2497 }
-  ]},
-  { d:2, dt:"14 Dec (Mon)", group:"3 People (2F, 1M)", car:"Car Active", sum:"Head to Lake Taupo base (Night 1/2) via Huka Falls.", stops:[
-    { id:"d2s1", name:"Rotorua", time:"Morning", info:"Geothermal sights & coffee before heading south", lat:-38.1368, lng:176.2497 },
-    { id:"d2s2", name:"Huka Falls", time:"Midday", info:"Quick stop along Waikato River north of Taupo", lat:-38.6478, lng:176.0916 },
-    { id:"d2s3", name:"Lake Taupo Base", time:"Afternoon", info:"Check in Night 1 of 2 (3 people, Car)", lat:-38.6857, lng:176.0702 }
-  ]},
-  { d:3, dt:"15 Dec (Tue)", group:"3 People (2F, 1M)", car:"Car Active", sum:"Hobbiton at 3:30 PM (~1.5h each way), stay Night 2/2 in Taupo.", stops:[
-    { id:"d3s1", name:"Lake Taupo", time:"By 1:15 PM", info:"Depart Taupo (~1.5h drive to Matamata)", lat:-38.6857, lng:176.0702 },
-    { id:"d3s2", name:"Hobbiton Movie Set", time:"3:30 PM Tour", info:"Confirmed 3:30 PM slot · ~2.5h tour", lat:-37.8721, lng:175.6829 },
-    { id:"d3s3", name:"Lake Taupo Base", time:"Evening", info:"Return ~1.5h · Stay Night 2 of 2 in Taupo", lat:-38.6857, lng:176.0702 }
-  ]},
-  { d:4, dt:"16 Dec (Wed)", group:"3 People (2F, 1M)", car:"Car Active", sum:"Drive ~4.5h south, stay Greater Wellington holiday park.", stops:[
-    { id:"d4s1", name:"Lake Taupo", time:"Morning", info:"Depart south toward Wellington (~4.5h)", lat:-38.6857, lng:176.0702 },
-    { id:"d4s2", name:"Wellington", time:"Late Afternoon", info:"Stay Greater Wellington holiday park (3 people, Car)", lat:-41.2865, lng:174.7762 }
-  ]},
-  { d:5, dt:"17 Dec (Thu)", group:"3 People (2F, 1M)", car:"Car Active", sum:"Cook Strait ferry + ~2.5h coastal drive, stay Kaikoura.", stops:[
-    { id:"d5s1", name:"Wellington Ferry", time:"Morning", info:"Cross Cook Strait with car + 3 passengers", lat:-41.2785, lng:174.7820 },
-    { id:"d5s2", name:"Picton", time:"Midday", info:"Arrive South Island & start coastal drive south", lat:-41.2930, lng:173.9738 },
-    { id:"d5s3", name:"Kaikoura", time:"Afternoon/Eve", info:"~2.5h drive south · Stay Kaikoura (3 people, Car)", lat:-42.4008, lng:173.6817 }
-  ]},
-  { d:6, dt:"18 Dec (Fri)", group:"3 People (2F, 1M)", car:"Car Active", sum:"Drive ~3.5h via Banks Peninsula, stay Akaroa Night 1/2.", stops:[
-    { id:"d6s1", name:"Kaikoura", time:"Morning", info:"Depart south past Christchurch (~3.5h total)", lat:-42.4008, lng:173.6817 },
-    { id:"d6s2", name:"Akaroa", time:"Afternoon", info:"Via Banks Peninsula · Stay Akaroa Night 1 of 2", lat:-43.8037, lng:172.9685 }
-  ]},
-  { d:7, dt:"19 Dec (Sat)", group:"3 People (2F, 1M)", car:"Car Active", sum:"Full day in Akaroa, stay Night 2/2.", stops:[
-    { id:"d7s1", name:"Akaroa Harbour", time:"Morning/Day", info:"Harbour cruise, coast walks & bays", lat:-43.8037, lng:172.9685 },
-    { id:"d7s2", name:"Akaroa Village", time:"Afternoon/Eve", info:"Cafes & village · Stay Night 2 of 2 (last night w/ 3)", lat:-43.8050, lng:172.9660 }
-  ]},
-  { d:8, dt:"20 Dec (Sun)", group:"2 Girls Only", car:"Return Car PM", sum:"Drive ~1.5h, drop off car by evening, switch to 2 girls.", stops:[
-    { id:"d8s1", name:"Akaroa", time:"Morning", info:"Drive ~1.5h back to Christchurch", lat:-43.8037, lng:172.9685 },
-    { id:"d8s2", name:"Christchurch", time:"By Evening", info:"Return rental car · Switch to 2 girls only", lat:-43.5321, lng:172.6362 }
-  ]},
-  { d:9, dt:"21 Dec (Mon)", group:"2 Girls Only", car:"No Car", sum:"Car-free day · Metro bus / walking in Christchurch.", stops:[
-    { id:"d9s1", name:"Christchurch Botanic Gardens", time:"Morning", info:"No car · Walk or Metro bus", lat:-43.5297, lng:172.6205 },
-    { id:"d9s2", name:"Riverside Market", time:"Afternoon/Eve", info:"Central Christchurch dining & stroll (2 girls, No car)", lat:-43.5328, lng:172.6350 }
-  ]},
-  { d:10, dt:"22 Dec (Tue)", group:"2 Girls Only", car:"No Car", sum:"Flight at 4:00 PM from Christchurch Airport.", stops:[
-    { id:"d10s1", name:"Christchurch City", time:"Morning/Early PM", info:"No car · Head out ~2h before flight", lat:-43.5321, lng:172.6362 },
-    { id:"d10s2", name:"Christchurch Airport", time:"4:00 PM Flight", info:"Metro bus / shuttle · Depart at 4:00 PM", lat:-43.4894, lng:172.5322 }
-  ]}
-];
+      <!-- Timeline Stops Container -->
+      <div id="timeline-container" class="space-y-1">
+        <!-- Populated dynamically -->
+      </div>
 
-const KEY = "nz_trip_2026_state_v1";
-let state = JSON.parse(localStorage.getItem(KEY) || '{"done":{},"notes":{}}');
-let sel = 1, useSvg = false, map, layerGroup;
+      <!-- Add Custom Stop Card -->
+      <div id="add-stop-section" class="mt-5 bg-white rounded-2xl border border-dashed border-slate-300 p-4 shadow-sm">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-slate-800">Add a Custom Stop</h2>
+            <p class="text-xs text-slate-500">Add cafes, lookout points, grocery runs, or ferry/bus reminders to the selected day.</p>
+          </div>
+          <button
+            id="toggle-add-stop-btn"
+            type="button"
+            class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 active:scale-[0.99] text-white text-xs font-bold shadow-sm transition cursor-pointer shrink-0"
+          >
+            + Add Stop
+          </button>
+        </div>
 
-const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+        <form id="add-stop-form" class="hidden mt-4 pt-4 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="new-stop-day" class="block text-xs font-semibold text-slate-700 mb-1">Day</label>
+            <select id="new-stop-day" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
+              <!-- Populated with Days 1..10 -->
+            </select>
+          </div>
+          <div>
+            <label for="new-stop-time" class="block text-xs font-semibold text-slate-700 mb-1">Time / Slot</label>
+            <input id="new-stop-time" type="text" placeholder="e.g., 10:30 AM or Evening" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+          <div class="sm:col-span-2">
+            <label for="new-stop-title" class="block text-xs font-semibold text-slate-700 mb-1">Stop Name *</label>
+            <input id="new-stop-title" type="text" required placeholder="e.g., Blue Spring Putāruru or Countdown Supermarket" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+          <div>
+            <label for="new-stop-transit" class="block text-xs font-semibold text-slate-700 mb-1">Transit to Next Stop (optional)</label>
+            <input id="new-stop-transit" type="text" placeholder="e.g., Drive ~45 mins via SH1" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+          <div>
+            <label for="new-stop-note" class="block text-xs font-semibold text-slate-700 mb-1">Personal Note (optional)</label>
+            <input id="new-stop-note" type="text" placeholder="e.g., Ref #12345 or bring swimmers" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+          <div class="sm:col-span-2 flex items-center justify-end gap-2 pt-1">
+            <button id="cancel-add-stop-btn" type="button" class="px-3.5 py-2 rounded-xl border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-50 transition cursor-pointer">
+              Cancel
+            </button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-sm transition cursor-pointer">
+              Save Stop
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
 
-function renderPills() {
-  const el = document.getElementById("day-pills");
-  const allBtn = `<button class="pill ${sel==="all"?"active":""}" data-d="all">All</button>`;
-  const dayBtns = DAYS.map(x => `<button class="pill ${sel===x.d?"active":""}" data-d="${x.d}">D${x.d} · ${x.dt.split(" ")[0]}</button>`).join("");
-  el.innerHTML = allBtn + dayBtns;
-  el.querySelectorAll(".pill").forEach(b => b.onclick = () => {
-    const v = b.dataset.d;
-    sel = v === "all" ? "all" : Number(v);
-    render();
-  });
-}
+    <!-- VIEW 2: HOLIDAY PARKS & GROUP CHECKLIST -->
+    <section id="view-stays" class="hidden space-y-5" aria-label="Holiday Parks and Group Checklist">
+      <!-- Group & Car Transition Callout -->
+      <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 shadow-sm">
+        <h2 class="text-sm font-extrabold text-amber-950 mb-1">Group &amp; Car Transition Rules (20–22 Dec)</h2>
+        <ul class="text-xs text-amber-900 space-y-1.5 list-disc pl-4">
+          <li><strong>13–19 Dec (3 Travelers: 2 Women, 1 Man + Rental Car):</strong> Look for holiday park <strong>2-bedroom cabins/units</strong>, family/bunk cabins, or <strong>powered/unpowered tent sites</strong> with shared kitchens to keep costs down.</li>
+          <li><strong>Sun, 20 Dec (Car Drop-Off &amp; Group Switch):</strong> Drive ~1.5 hrs from Akaroa to Christchurch and <strong>return the rental car by evening</strong>. From the night of <strong>20 Dec</strong> through <strong>21 Dec</strong>, it is <strong>2 women only</strong>—switching to a single twin/double room or studio cabin saves money compared to two rooms.</li>
+          <li><strong>21–22 Dec (Car-Free Finale in Christchurch):</strong> Rely on Metro public buses, walking, or an airport shuttle/taxi for your <strong>Tue, 22 Dec 4:00 PM</strong> flight.</li>
+        </ul>
+      </div>
 
-function renderBannerAndStops() {
-  const pill = document.getElementById("status-pill");
-  const banner = document.getElementById("day-banner");
-  const list = document.getElementById("stops-list");
-
-  if (sel === "all") {
-    pill.textContent = "13–22 Dec · 10 Days";
-    pill.className = "status-pill";
-    banner.innerHTML = `<div><div class="day-h">All 10 Days Overview</div><div class="day-meta">3 people & car 13–19 Dec · Car returned 20 Dec · 2 girls & no car 21–22 Dec</div></div>`;
-    list.innerHTML = DAYS.map(x => `
-      <div class="card">
-        <div class="day-h">Day ${x.d} · ${x.dt}</div>
-        <div class="sinfo">${x.group} · ${x.car} — ${x.sum}</div>
-        <div class="actions"><button class="btn primary" onclick="jumpDay(${x.d})">Open Day ${x.d}</button></div>
-      </div>`).join("");
-    return;
-  }
-
-  const day = DAYS.find(x => x.d === sel);
-  const noCar = day.car === "No Car" || day.car === "Return Car PM";
-  pill.textContent = `${day.group.split(" ")[0]} ${day.group.includes("Girls")?"Girls":"People"} · ${day.car}`;
-  pill.className = "status-pill" + (noCar ? " warn" : "");
-  banner.innerHTML = `<div><div class="day-h">Day ${day.d} · ${day.dt}</div><div class="day-meta">${day.sum}</div></div>`;
-
-  list.innerHTML = day.stops.map((s, i) => {
-    const done = !!state.done[s.id];
-    const note = state.notes[s.id] || "";
-    const gmaps = `https://www.google.com/maps/search/?api=1&query=${s.lat},${s.lng}`;
-    return `
-      <div class="card ${done?"done":""}" id="card-${s.id}">
-        <div class="card-top">
-          <div class="num" onclick="focusStop(${s.lat},${s.lng})" title="Locate">${i+1}</div>
-          <div class="card-body">
-            <div class="stitle">${s.name}</div>
-            <div class="sinfo">${s.time} · ${s.info}</div>
-            ${note ? `<div class="snote">📝 ${note.replace(/</g,"&lt;")}</div>` : ""}
-            <div class="actions">
-              <button class="btn primary" onclick="focusStop(${s.lat},${s.lng})">Map</button>
-              <a class="btn" href="${gmaps}" target="_blank" rel="noopener">Google Maps</a>
-              <button class="btn" onclick="toggleDone('${s.id}')">${done?"Undo":"Done"}</button>
-              <button class="btn" onclick="openNote('${s.id}')">${note?"Edit Note":"+ Note"}</button>
-            </div>
-            <div class="note-box" id="nb-${s.id}">
-              <input id="ni-${s.id}" value="${note.replace(/"/g,"&quot;")}" placeholder="Add note or booking ref...">
-              <button class="btn primary" onclick="saveNote('${s.id}')">Save</button>
-            </div>
+      <!-- Night-by-Night Holiday Park & Budget Accommodation Plan -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-900">Holiday Parks &amp; Budget Stays (9 Nights)</h2>
+            <p class="text-xs text-slate-500">Tailored for 2-room / family cabins, budget camping, and the 20–21 Dec 2-woman switch.</p>
           </div>
         </div>
-      </div>`;
-  }).join("");
-}
 
-window.jumpDay = d => { sel = d; render(); };
-window.toggleDone = id => { state.done[id] = !state.done[id]; save(); renderBannerAndStops(); };
-window.openNote = id => {
-  const box = document.getElementById("nb-" + id);
-  box.classList.toggle("open");
-  document.getElementById("ni-" + id).focus();
-};
-window.saveNote = id => {
-  state.notes[id] = document.getElementById("ni-" + id).value.trim();
-  save();
-  renderBannerAndStops();
-};
-window.focusStop = (lat, lng) => {
-  if (!useSvg && map) map.setView([lat, lng], 12);
-  document.querySelector(".map-wrap").scrollIntoView({ behavior: "smooth", block: "nearest" });
-};
+        <div id="stays-list" class="space-y-3">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
 
-function projSvg(lat, lng) {
-  const x = ((lng - 166.5) / (178.6 - 166.5)) * 270 + 45;
-  const y = ((-34.4 - lat) / (-34.4 - -47.3)) * 396 + 22;
-  return [x.toFixed(1), y.toFixed(1)];
-}
+      <!-- Interactive Trip Prep Checklist -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-900">Trip Booking &amp; Packing Checklist</h2>
+            <p class="text-xs text-slate-500">Tap items to mark completed (saved automatically in your browser).</p>
+          </div>
+          <span id="checklist-progress" class="text-xs font-bold px-2.5 py-1 rounded-full bg-teal-50 text-teal-700 border border-teal-200">0 / 0</span>
+        </div>
 
-function drawSvg() {
-  const lines = document.getElementById("svg-lines"), pins = document.getElementById("svg-pins");
-  lines.innerHTML = ""; pins.innerHTML = "";
-  const list = sel === "all" ? DAYS.flatMap(d => d.stops.map((s, idx) => ({ s, lbl: `D${d.d}` }))) : DAYS.find(d => d.d === sel).stops.map((s, idx) => ({ s, lbl: String(idx + 1) }));
-  const pts = list.map(x => ({ ...x, xy: projSvg(x.s.lat, x.s.lng) }));
-  if (pts.length > 1) {
-    lines.innerHTML = `<polyline fill="none" stroke="#0f766e" stroke-width="2.5" stroke-linejoin="round" points="${pts.map(p => p.xy.join(",")).join(" ")}"/>`;
-  }
-  pins.innerHTML = pts.map(p => `
-    <g onclick="focusStop(${p.s.lat},${p.s.lng})" style="cursor:pointer">
-      <circle cx="${p.xy[0]}" cy="${p.xy[1]}" r="9" fill="#0f766e" stroke="#fff" stroke-width="1.8"/>
-      <text x="${p.xy[0]}" y="${Number(p.xy[1])+3}" text-anchor="middle" fill="#fff" font-size="8.5" font-weight="700">${p.lbl}</text>
-    </g>`).join("");
-}
+        <div id="checklist-items" class="space-y-2">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </section>
 
-function drawLeaflet() {
-  if (!map || useSvg) return;
-  layerGroup.clearLayers();
-  const list = sel === "all" ? DAYS.flatMap(d => d.stops.map(s => ({ s, lbl: `D${d.d}` }))) : DAYS.find(d => d.d === sel).stops.map((s, i) => ({ s, lbl: String(i + 1) }));
-  const coords = list.map(x => [x.s.lat, x.s.lng]);
-  if (coords.length > 1) L.polyline(coords, { color: "#0f766e", weight: 3.5 }).addTo(layerGroup);
-  list.forEach(({ s, lbl }) => {
-    const icon = L.divIcon({ className: "", html: `<div style="background:#0f766e;color:#fff;font-weight:700;font-size:11px;min-width:22px;height:22px;padding:0 4px;border-radius:999px;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3)">${lbl}</div>`, iconSize: [22, 22], iconAnchor: [11, 11] });
-    L.marker([s.lat, s.lng], { icon }).bindPopup(`<b>${s.name}</b><br>${s.time}`).addTo(layerGroup);
-  });
-  if (coords.length) map.fitBounds(coords, { padding: [24, 24], maxZoom: 12 });
-}
+    <!-- Footer Reset Controls -->
+    <footer class="mt-8 pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
+      <span>Saved locally in this browser • No map services used</span>
+      <button
+        id="reset-data-btn"
+        type="button"
+        class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 font-semibold text-slate-600 transition cursor-pointer"
+      >
+        Reset Edits &amp; Notes
+      </button>
+    </footer>
+  </main>
 
-function setMapMode(svg) {
-  useSvg = svg;
-  document.getElementById("map").style.display = svg ? "none" : "block";
-  document.getElementById("svg-map").style.display = svg ? "block" : "none";
-  document.getElementById("map-toggle").textContent = svg ? "Tile Map" : "SVG Map";
-  renderMap();
-}
+  <script>
+    // =========================================================================
+    // 1. PRE-POPULATED 10-DAY NEW ZEALAND ROAD TRIP DATA (13–22 DEC 2026)
+    // =========================================================================
+    const STORAGE_KEY = "nz_itinerary_no_map_v1";
 
-function renderMap() {
-  if (useSvg || !map) drawSvg();
-  else { map.invalidateSize(); drawLeaflet(); }
-}
+    const DEFAULT_DATA = {
+      days: [
+        {
+          dayNum: 1,
+          dateLabel: "Sun, 13 Dec",
+          title: "Arrive Auckland (1:00 AM) → Drive South to Rotorua",
+          group: "3 Travelers (2 Women, 1 Man)",
+          carStatus: "Car Picked Up (AM)",
+          isCarFree: false,
+          isTwoWomen: false,
+          summary: "Red-eye arrival at 1:00 AM, rest/reset, pick up rental car, drive ~3 hrs south to Rotorua for a gentle recovery day.",
+          overnightStay: "Rotorua Holiday Park (1 night · 3 travelers)",
+          stops: [
+            {
+              id: "d1-s1",
+              time: "1:00 AM",
+              title: "Auckland International Airport Arrival",
+              category: "Arrival",
+              details: "Clear customs/biosecurity, grab coffee or a terminal rest after the overnight flight.",
+              transitToNext: "Rest / refresh & collect rental car in the morning (~3 hrs drive south to Rotorua)"
+            },
+            {
+              id: "d1-s2",
+              time: "Morning / Midday",
+              title: "Pick Up Rental Car & Depart South",
+              category: "Drive",
+              details: "Start one-way rental (Auckland → Christchurch drop-off on 20 Dec). Take SH1 / SH27 toward the central plateau.",
+              transitToNext: "Drive ~3 hrs total from Auckland to Rotorua"
+            },
+            {
+              id: "d1-s3",
+              time: "Afternoon / Evening",
+              title: "Rotorua Easy Afternoon & Holiday Park Check-In",
+              category: "Stay",
+              details: "Low-key post-flight stroll in Whakarewarewa Redwood Forest or free geothermal footbaths at Kuirau Park. Check into holiday park (2-bedroom/family cabin or campsite).",
+              transitToNext: ""
+            }
+          ]
+        },
+        {
+          dayNum: 2,
+          dateLabel: "Mon, 14 Dec",
+          title: "Rotorua Geothermal Morning → Check into Lake Taupō Base",
+          group: "3 Travelers (2 Women, 1 Man)",
+          carStatus: "Car Active",
+          isCarFree: false,
+          isTwoWomen: false,
+          summary: "Morning in Rotorua, then ~1 hr drive south to Lake Taupō to settle into Night 1 of your 2-night Taupō base.",
+          overnightStay: "Lake Taupō Holiday Park (Night 1 of 2 · 3 travelers)",
+          stops: [
+            {
+              id: "d2-s1",
+              time: "Morning",
+              title: "Rotorua Geothermal Sights & Breakfast",
+              category: "Activity",
+              details: "Explore geothermal trails, lakefront, or local cafes before packing up for the short hop south.",
+              transitToNext: "Drive ~1 hr south along the thermal explorer highway to Taupō"
+            },
+            {
+              id: "d2-s2",
+              time: "Midday / Early PM",
+              title: "Huka Falls & Lake Taupō Foreshore",
+              category: "Sight",
+              details: "Quick stop at roaring turquoise Huka Falls and optional soak at free Otumuheke Stream hot pools.",
+              transitToNext: "Drive ~10 mins into Taupō town / holiday park"
+            },
+            {
+              id: "d2-s3",
+              time: "Afternoon / Evening",
+              title: "Check In: Lake Taupō 2-Night Base (Night 1/2)",
+              category: "Stay",
+              details: "Unpack for two nights so you don't have to pack up again until Wednesday morning.",
+              transitToNext: ""
+            }
+          ]
+        },
+        {
+          dayNum: 3,
+          dateLabel: "Tue, 15 Dec",
+          title: "Hobbiton Day Trip (3:30 PM Slot) from Lake Taupō",
+          group: "3 Travelers (2 Women, 1 Man)",
+          carStatus: "Car Active",
+          isCarFree: false,
+          isTwoWomen: false,
+          summary: "Relaxed morning in Taupō, drive ~1.5 hrs north to Matamata for your 3:30 PM Hobbiton tour, then drive ~1.5 hrs back to Taupō.",
+          overnightStay: "Same Lake Taupō Holiday Park (Night 2 of 2 · 3 travelers)",
+          stops: [
+            {
+              id: "d3-s1",
+              time: "Morning – 1:15 PM",
+              title: "Slow Morning in Taupō",
+              category: "Leisure",
+              details: "Enjoy lakeside views, lunch, and prep snacks/water for the north drive. Optional detour: Te Waihou Blue Spring (~30 min walk) if leaving by 12:00 PM.",
+              transitToNext: "Drive ~1.5 hrs north from Taupō to The Shire's Rest, Matamata"
+            },
+            {
+              id: "d3-s2",
+              time: "3:30 PM (Check-in by 3:10 PM)",
+              title: "Hobbiton™ Movie Set Guided Tour",
+              category: "Highlight",
+              details: "Confirmed 3:30 PM departure (~2.5 hrs total including coach transfer, hobbit holes, and Green Dragon drink). Summer sunset is ~8:30 PM.",
+              transitToNext: "Drive ~1.5 hrs south back to Lake Taupō (arrive ~7:30 PM)"
+            },
+            {
+              id: "d3-s3",
+              time: "Evening",
+              title: "Return to Lake Taupō Base (Night 2/2)",
+              category: "Stay",
+              details: "Dinner/kitchen cook-up and pack bags ahead of Wednesday's drive south to Wellington.",
+              transitToNext: ""
+            }
+          ]
+        },
+        {
+          dayNum: 4,
+          dateLabel: "Wed, 16 Dec",
+          title: "Scenic Drive South to Greater Wellington",
+          group: "3 Travelers (2 Women, 1 Man)",
+          carStatus: "Car Active",
+          isCarFree: false,
+          isTwoWomen: false,
+          summary: "Drive ~4.5 hrs south along SH1 past Lake Taupō, Desert Road / volcano views, and Kāpiti Coast into the Wellington area.",
+          overnightStay: "Greater Wellington Holiday Park (1 night · 3 travelers)",
+          stops: [
+            {
+              id: "d4-s1",
+              time: "Morning",
+              title: "Depart Lake Taupō Southbound",
+              category: "Drive",
+              details: "Head south on SH1 past Turangi and the central plateau toward Wellington (~4.5 hrs driving plus rest/lunch stops).",
+              transitToNext: "Drive ~4.5 hrs south to Greater Wellington"
+            },
+            {
+              id: "d4-s2",
+              time: "Late Afternoon / Evening",
+              title: "Arrive Greater Wellington & Holiday Park",
+              category: "Stay",
+              details: "Stay at a holiday park in Lower Hutt / Upper Hutt or Wellington region; grab ferry-day supplies.",
+              transitToNext: ""
+            }
+          ]
+        },
+        {
+          dayNum: 5,
+          dateLabel: "Thu, 17 Dec",
+          title: "Cook Strait Ferry to Picton → Drive to Kaikōura",
+          group: "3 Travelers (2 Women, 1 Man)",
+          carStatus: "Ferry + Car Active",
+          isCarFree: false,
+          isTwoWomen: false,
+          summary: "Cross Cook Strait (~3.5 hrs ferry with car + 3 passengers) to Picton, then drive ~2.5 hrs south along the coast to Kaikōura.",
+          overnightStay: "Kaikōura Holiday Park (1 night · 3 travelers)",
+          stops: [
+            {
+              id: "d5-s1",
+              time: "Morning",
+              title: "Wellington Ferry Terminal Check-In & Crossing",
+              category: "Transit",
+              details: "Board Interislander or Bluebridge ferry (~3.5 hrs) with your rental car and 3 passengers. Arrive early per operator vehicle rules.",
+              transitToNext: "~3.5 hr Cook Strait ferry crossing to Picton"
+            },
+            {
+              id: "d5-s2",
+              time: "Afternoon",
+              title: "Arrive Picton & Coastal Drive to Kaikōura",
+              category: "Drive",
+              details: "Drive ~2.5 hrs south on SH1 along the dramatic Kaikōura coast; optional stop at Ohau Point to spot fur seals.",
+              transitToNext: "Drive ~2.5 hrs from Picton to Kaikōura"
+            },
+            {
+              id: "d5-s3",
+              time: "Evening",
+              title: "Kaikōura Holiday Park Check-In",
+              category: "Stay",
+              details: "Settle into a 2-bedroom cabin or campsite in Kaikōura.",
+              transitToNext: ""
+            }
+          ]
+        },
+        {
+          dayNum: 6,
+          dateLabel: "Fri, 18 Dec",
+          title: "Drive to Akaroa via Banks Peninsula (Night 1/2)",
+          group: "3 Travelers (2 Women, 1 Man)",
+          carStatus: "Car Active",
+          isCarFree: false,
+          isTwoWomen: false,
+          summary: "Drive ~3–3.5 hrs south past Christchurch and wind over Banks Peninsula into Akaroa for Night 1 of 2.",
+          overnightStay: "Akaroa / Duvauchelle Holiday Park (Night 1 of 2 · 3 travelers)",
+          stops: [
+            {
+              id: "d6-s1",
+              time: "Morning",
+              title: "Depart Kaikōura Southbound",
+              category: "Drive",
+              details: "Head south through North Canterbury toward Christchurch and Banks Peninsula (~3–3.5 hrs total).",
+              transitToNext: "Drive ~3–3.5 hrs south to Akaroa"
+            },
+            {
+              id: "d6-s2",
+              time: "Afternoon / Evening",
+              title: "Arrive Akaroa & Holiday Park (Night 1/2)",
+              category: "Stay",
+              details: "Check into Akaroa TOP 10 or nearby Duvauchelle Holiday Park on the harbour; stroll the waterfront.",
+              transitToNext: ""
+            }
+          ]
+        },
+        {
+          dayNum: 7,
+          dateLabel: "Sat, 19 Dec",
+          title: "Full Day in Akaroa (Night 2/2)",
+          group: "3 Travelers (2 Women, 1 Man)",
+          carStatus: "Car Active",
+          isCarFree: false,
+          isTwoWomen: false,
+          summary: "Full relaxed day enjoying Akaroa harbour, coastal walks, or local cafes; final night with all 3 travelers.",
+          overnightStay: "Same Akaroa / Duvauchelle Holiday Park (Night 2 of 2 · 3 travelers)",
+          stops: [
+            {
+              id: "d7-s1",
+              time: "Morning / Midday",
+              title: "Akaroa Harbour Cruise, Walks & Bays",
+              category: "Activity",
+              details: "Enjoy harbour scenery, bayside walks, or kayaking around the volcanic harbour.",
+              transitToNext: "Short local hop / walk around Akaroa"
+            },
+            {
+              id: "d7-s2",
+              time: "Afternoon / Evening",
+              title: "Akaroa Village & Final Night with 3 Travelers",
+              category: "Stay",
+              details: "French-influenced village cafes and evening at your holiday park before driving to Christchurch tomorrow.",
+              transitToNext: ""
+            }
+          ]
+        },
+        {
+          dayNum: 8,
+          dateLabel: "Sun, 20 Dec",
+          title: "Drive to Christchurch, Drop Off Car & Switch to 2 Women",
+          group: "Switches to 2 Women Only",
+          carStatus: "Drop Off Car by Evening",
+          isCarFree: false,
+          isTwoWomen: true,
+          summary: "Drive ~1.5 hrs from Akaroa to Christchurch, return the rental car by evening, and switch to 2 women only for the night of 20 Dec.",
+          overnightStay: "Christchurch Stay (Night 1 of 2 · 2 Women Only, No Car Tonight)",
+          stops: [
+            {
+              id: "d8-s1",
+              time: "Morning / Afternoon",
+              title: "Drive from Akaroa to Christchurch",
+              category: "Drive",
+              details: "Scenic ~1.5 hr drive back over Banks Peninsula into Christchurch.",
+              transitToNext: "Drive ~1.5 hrs from Akaroa to Christchurch"
+            },
+            {
+              id: "d8-s2",
+              time: "By Evening",
+              title: "Return Rental Car & Group Transition (2 Women)",
+              category: "Important",
+              details: "Drop off rental car before evening (no car on 21–22 Dec). Group transitions to 2 women only starting tonight.",
+              transitToNext: "Bus / walk / taxi to Christchurch stay"
+            },
+            {
+              id: "d8-s3",
+              time: "Evening",
+              title: "Check In: Christchurch Stay (2 Women · Night 1/2)",
+              category: "Stay",
+              details: "Single twin/double cabin or budget room near a Metro bus route works well for 2 women.",
+              transitToNext: ""
+            }
+          ]
+        },
+        {
+          dayNum: 9,
+          dateLabel: "Mon, 21 Dec",
+          title: "Car-Free Day in Christchurch (2 Women)",
+          group: "2 Women Only",
+          carStatus: "No Car (Car-Free Day)",
+          isCarFree: true,
+          isTwoWomen: true,
+          summary: "Car-free day for the 2 women in Christchurch using Metro buses, walking, or central attractions.",
+          overnightStay: "Same Christchurch Stay (Night 2 of 2 · 2 Women Only, No Car)",
+          stops: [
+            {
+              id: "d9-s1",
+              time: "Morning",
+              title: "Christchurch Botanic Gardens & Hagley Park",
+              category: "Car-Free",
+              details: "Walk or take a Metro public bus into central Christchurch for gardens and Avon River paths.",
+              transitToNext: "Walk / Metro bus into central city"
+            },
+            {
+              id: "d9-s2",
+              time: "Afternoon / Evening",
+              title: "Riverside Market & Central Christchurch",
+              category: "Car-Free",
+              details: "Casual lunch/dinner, New Regent Street, and easy evening back at your Christchurch stay.",
+              transitToNext: ""
+            }
+          ]
+        },
+        {
+          dayNum: 10,
+          dateLabel: "Tue, 22 Dec",
+          title: "Depart Christchurch (4:00 PM Flight · 2 Women, No Car)",
+          group: "2 Women Only",
+          carStatus: "No Car (Bus/Shuttle to Airport)",
+          isCarFree: true,
+          isTwoWomen: true,
+          summary: "Car-free transfer to Christchurch Airport (aim to arrive ~1:30–2:00 PM) for your 4:00 PM departure.",
+          overnightStay: "Departure Day (Flight at 4:00 PM)",
+          stops: [
+            {
+              id: "d10-s1",
+              time: "Morning / Early PM",
+              title: "Pack Up & Final Morning in Christchurch",
+              category: "Car-Free",
+              details: "Check out and double-check passports, flight details, and luggage.",
+              transitToNext: "Metro bus (Route 29/3) or airport shuttle/taxi (~20–40 mins depending on start point)"
+            },
+            {
+              id: "d10-s2",
+              time: "Arrive ~1:30–2:00 PM · Flight 4:00 PM",
+              title: "Christchurch Airport Departure (4:00 PM)",
+              category: "Departure",
+              details: "Head to the airport with comfortable buffer time for check-in/security ahead of your 4:00 PM flight.",
+              transitToNext: ""
+            }
+          ]
+        }
+      ],
+      stays: [
+        {
+          nightLabel: "Night 1 · Sun, 13 Dec",
+          location: "Rotorua (1 night)",
+          groupSetup: "3 Travelers (2W, 1M) + Car",
+          options: "Rotorua Family Holiday Park or All Seasons Holiday Park Rotorua",
+          tip: "Compare a 2-bedroom/family cabin against a powered/unpowered tent site + shared kitchen for the lowest cost."
+        },
+        {
+          nightLabel: "Nights 2–3 · Mon–Tue, 14–15 Dec",
+          location: "Lake Taupō Base (2 nights)",
+          groupSetup: "3 Travelers (2W, 1M) + Car",
+          options: "Taupō TOP 10, Lake Taupō Holiday Resort, or All Seasons Taupō (tent sites at Great Lake Holiday Park)",
+          tip: "2-night stay avoids packing up on Hobbiton day (Tue 15 Dec, 3:30 PM); 2-bedroom cabins/cottages or tent sites both work."
+        },
+        {
+          nightLabel: "Night 4 · Wed, 16 Dec",
+          location: "Greater Wellington (1 night)",
+          groupSetup: "3 Travelers (2W, 1M) + Car",
+          options: "Wellington TOP 10 (Lower Hutt) or Wellington's Kiwi Holiday Park (Upper Hutt)",
+          tip: "Budget cabin or campsite before Thursday's Cook Strait ferry crossing."
+        },
+        {
+          nightLabel: "Night 5 · Thu, 17 Dec",
+          location: "Kaikōura (1 night)",
+          groupSetup: "3 Travelers (2W, 1M) + Car",
+          options: "Kaikōura TOP 10 or Alpine Pacific Motels & Holiday Park",
+          tip: "2-bedroom unit/cabin or campsite after ferry + coastal drive."
+        },
+        {
+          nightLabel: "Nights 6–7 · Fri–Sat, 18–19 Dec",
+          location: "Akaroa / Duvauchelle (2 nights)",
+          groupSetup: "3 Travelers (2W, 1M) + Car",
+          options: "Akaroa TOP 10 Holiday Park or Duvauchelle Holiday Park",
+          tip: "Duvauchelle is just ~10 mins north on the harbour and often offers budget camping/cabin value."
+        },
+        {
+          nightLabel: "Nights 8–9 · Sun–Mon, 20–21 Dec",
+          location: "Christchurch (2 nights)",
+          groupSetup: "2 Women Only · No Car (car dropped 20 Dec PM)",
+          options: "Christchurch holiday park, budget twin/double cabin, or central/bus-accessible stay",
+          tip: "Since it's 2 women only on 20–21 Dec with no car, a single twin/double room near Metro bus routes is economical and convenient."
+        }
+      ],
+      checklist: [
+        { id: "chk-1", text: "Confirm Hobbiton tickets for Tue, 15 Dec at 3:30 PM (3 people)", done: false },
+        { id: "chk-2", text: "Book Cook Strait ferry (Thu, 17 Dec: 1 vehicle + 3 passengers)", done: false },
+        { id: "chk-3", text: "Book one-way rental car: Auckland (13 Dec) → Christchurch drop-off by evening of 20 Dec", done: false },
+        { id: "chk-4", text: "Book holiday park cabins / 2-room or campsites for 3 travelers (13–19 Dec)", done: false },
+        { id: "chk-5", text: "Book Christchurch stay for 2 women only (nights of 20 Dec & 21 Dec, no car needed)", done: false },
+        { id: "chk-6", text: "Plan Metro bus / airport shuttle for Tue, 22 Dec (4:00 PM flight from Christchurch)", done: false }
+      ],
+      completedStops: {},
+      notes: {}
+    };
 
-function render() {
-  renderPills();
-  renderBannerAndStops();
-  renderMap();
-}
+    // =========================================================================
+    // 2. STATE MANAGEMENT (LOCALSTORAGE WITH SAFE FALLBACK)
+    // =========================================================================
+    let appState = loadState();
+    let selectedDay = 1; // 1..10 or "all"
+    let activeTab = "timeline"; // "timeline" or "stays"
 
-document.getElementById("map-toggle").onclick = () => setMapMode(!useSvg);
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredCloneFallback(DEFAULT_DATA);
+        const parsed = JSON.parse(raw);
+        return {
+          days: Array.isArray(parsed.days) && parsed.days.length === 10 ? parsed.days : structuredCloneFallback(DEFAULT_DATA.days),
+          stays: Array.isArray(parsed.stays) ? parsed.stays : structuredCloneFallback(DEFAULT_DATA.stays),
+          checklist: Array.isArray(parsed.checklist) ? parsed.checklist : structuredCloneFallback(DEFAULT_DATA.checklist),
+          completedStops: parsed.completedStops && typeof parsed.completedStops === "object" ? parsed.completedStops : {},
+          notes: parsed.notes && typeof parsed.notes === "object" ? parsed.notes : {}
+        };
+      } catch (err) {
+        return structuredCloneFallback(DEFAULT_DATA);
+      }
+    }
 
-window.addEventListener("DOMContentLoaded", () => {
-  render();
-  if (typeof L !== "undefined") {
-    map = L.map("map", { zoomControl: false }).setView([-41.2, 174.5], 5);
-    layerGroup = L.layerGroup().addTo(map);
-    let tileOk = false;
-    const tl = L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", { maxZoom: 18, subdomains: "abcd" });
-    tl.on("tileload", () => { tileOk = true; });
-    tl.on("tileerror", () => { if (!tileOk) setMapMode(true); });
-    tl.addTo(map);
-    setTimeout(() => { if (!tileOk) setMapMode(true); }, 2500);
-    drawLeaflet();
-  } else {
-    setMapMode(true);
-  }
-});
-</script>
+    function structuredCloneFallback(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (err) {
+        showToast("Could not save changes to browser storage.");
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const banner = document.getElementById("toast-banner");
+      const text = document.getElementById("toast-message");
+      text.textContent = msg;
+      banner.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.add("hidden");
+      }, 2400);
+    }
+
+    // =========================================================================
+    // 3. RENDERING FUNCTIONS
+    // =========================================================================
+    function renderAll() {
+      renderStatusStrip();
+      renderDayPills();
+      populateDaySelect();
+      if (activeTab === "timeline") {
+        renderTimeline();
+      } else {
+        renderStaysAndChecklist();
+      }
+    }
+
+    function renderStatusStrip() {
+      const strip = document.getElementById("status-strip");
+      const groupEl = document.getElementById("status-group");
+      const carEl = document.getElementById("status-car");
+      const noteEl = document.getElementById("status-note");
+
+      if (selectedDay === "all") {
+        strip.className = "flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-teal-50/90 border border-teal-200/80 text-xs mb-2.5";
+        groupEl.textContent = "13–19 Dec: 3 Travelers (2W, 1M) → 20–21 Dec: 2 Women Only";
+        carEl.textContent = "Car 13–20 Dec PM · Car-Free 21–22 Dec";
+        noteEl.textContent = "Hobbiton: Tue 15 Dec, 3:30 PM";
+        return;
+      }
+
+      const day = appState.days.find((d) => d.dayNum === selectedDay) || appState.days[0];
+      groupEl.textContent = day.group;
+      carEl.textContent = day.carStatus;
+
+      if (day.isCarFree) {
+        strip.className = "flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-xs mb-2.5";
+        groupEl.className = "font-semibold text-amber-950";
+        carEl.className = "font-semibold text-amber-950";
+        noteEl.className = "text-[11px] font-semibold text-amber-800";
+        noteEl.textContent = day.dayNum === 10 ? "Flight: 4:00 PM Christchurch" : "Use Metro bus / walking";
+      } else if (day.isTwoWomen) {
+        strip.className = "flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-indigo-50 border border-indigo-200 text-xs mb-2.5";
+        groupEl.className = "font-semibold text-indigo-950";
+        carEl.className = "font-semibold text-indigo-950";
+        noteEl.className = "text-[11px] font-semibold text-indigo-800";
+        noteEl.textContent = "Drop car by evening · 2 women tonight";
+      } else {
+        strip.className = "flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-teal-50/90 border border-teal-200/80 text-xs mb-2.5";
+        groupEl.className = "font-semibold text-teal-900";
+        carEl.className = "font-semibold text-teal-900";
+        noteEl.className = "text-[11px] font-medium text-teal-700";
+        noteEl.textContent = day.dayNum === 3 ? "Hobbiton Slot: 3:30 PM" : day.overnightStay;
+      }
+    }
+
+    function renderDayPills() {
+      const bar = document.getElementById("day-pills-bar");
+      const isAll = selectedDay === "all";
+
+      let html = `
+        <button
+          type="button"
+          data-day="all"
+          class="day-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition cursor-pointer ${
+            isAll
+              ? "bg-teal-600 text-white shadow-sm"
+              : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+          }"
+        >
+          All 10 Days
+        </button>
+      `;
+
+      for (const d of appState.days) {
+        const active = selectedDay === d.dayNum;
+        html += `
+          <button
+            type="button"
+            data-day="${d.dayNum}"
+            class="day-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition cursor-pointer flex items-center gap-1.5 ${
+              active
+                ? "bg-teal-600 text-white shadow-sm"
+                : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+            }"
+          >
+            <span>D${d.dayNum}</span>
+            <span class="${active ? "text-teal-100" : "text-slate-500"} font-medium">${escapeHtml(d.dateLabel.replace(/^[A-Za-z]+,\s*/, ""))}</span>
+          </button>
+        `;
+      }
+
+      bar.innerHTML = html;
+
+      bar.querySelectorAll(".day-pill").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const val = btn.getAttribute("data-day");
+          selectedDay = val === "all" ? "all" : Number(val);
+          renderAll();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      });
+    }
+
+    function populateDaySelect() {
+      const select = document.getElementById("new-stop-day");
+      if (!select) return;
+      const defaultVal = selectedDay === "all" ? 1 : selectedDay;
+      select.innerHTML = appState.days
+        .map((d) => `<option value="${d.dayNum}" ${d.dayNum === defaultVal ? "selected" : ""}>Day ${d.dayNum} · ${escapeHtml(d.dateLabel)}</option>`)
+        .join("");
+    }
+
+    function renderTimeline() {
+      const summaryCard = document.getElementById("day-summary-card");
+      const container = document.getElementById("timeline-container");
+
+      if (selectedDay === "all") {
+        summaryCard.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-bold uppercase tracking-wider text-teal-700">Complete 10-Day Overview</div>
+              <h2 class="text-lg font-extrabold text-slate-900">13 Dec – 22 Dec 2026</h2>
+              <p class="text-xs text-slate-600 mt-1">
+                Taupō 2-night base (14–15 Dec) with Hobbiton on Tue 15 Dec at 3:30 PM • Akaroa 2 nights (18–19 Dec) • Car returned Sun 20 Dec PM • 2 women car-free in Christchurch 21–22 Dec (4:00 PM flight).
+              </p>
+            </div>
+          </div>
+        `;
+
+        container.innerHTML = appState.days
+          .map((d) => {
+            const doneCount = d.stops.filter((s) => !!appState.completedStops[s.id]).length;
+            const badgeStyle = d.isCarFree
+              ? "bg-amber-100 text-amber-900 border-amber-200"
+              : d.isTwoWomen
+              ? "bg-indigo-100 text-indigo-900 border-indigo-200"
+              : "bg-teal-50 text-teal-800 border-teal-200";
+
+            return `
+              <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm mb-3">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                  <div class="flex items-center gap-2">
+                    <span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-lg bg-slate-900 text-white text-xs font-bold">Day ${d.dayNum}</span>
+                    <span class="text-xs font-bold text-slate-500">${escapeHtml(d.dateLabel)}</span>
+                  </div>
+                  <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${badgeStyle}">
+                    ${escapeHtml(d.group)} • ${escapeHtml(d.carStatus)}
+                  </span>
+                </div>
+                <h3 class="text-sm sm:text-base font-extrabold text-slate-900">${escapeHtml(d.title)}</h3>
+                <p class="text-xs text-slate-600 mt-1">${escapeHtml(d.summary)}</p>
+                <div class="mt-3 pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <span class="text-slate-500 font-medium">
+                    Stay: <strong class="text-slate-700">${escapeHtml(d.overnightStay)}</strong> • ${doneCount}/${d.stops.length} stops checked
+                  </span>
+                  <button
+                    type="button"
+                    data-jump-day="${d.dayNum}"
+                    class="jump-day-btn px-3 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 font-bold transition cursor-pointer"
+                  >
+                    Open Day ${d.dayNum} →
+                  </button>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+
+        container.querySelectorAll(".jump-day-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            selectedDay = Number(btn.getAttribute("data-jump-day"));
+            renderAll();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          });
+        });
+        return;
+      }
+
+      const day = appState.days.find((d) => d.dayNum === selectedDay) || appState.days[0];
+      const completedInDay = day.stops.filter((s) => !!appState.completedStops[s.id]).length;
+
+      summaryCard.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-teal-700">Day ${day.dayNum} of 10 • ${escapeHtml(day.dateLabel)}</span>
+          <span class="text-xs font-bold text-slate-500">${completedInDay} / ${day.stops.length} stops done</span>
+        </div>
+        <h2 class="text-base sm:text-lg font-extrabold text-slate-900">${escapeHtml(day.title)}</h2>
+        <p class="text-xs text-slate-600 mt-1">${escapeHtml(day.summary)}</p>
+        <div class="mt-3 pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="text-slate-700"><span class="font-semibold text-slate-500">Overnight:</span> <strong>${escapeHtml(day.overnightStay)}</strong></div>
+          <div class="font-semibold text-teal-700">${escapeHtml(day.group)}</div>
+        </div>
+      `;
+
+      container.innerHTML = day.stops
+        .map((stop, idx) => {
+          const isDone = !!appState.completedStops[stop.id];
+          const noteText = appState.notes[stop.id] || "";
+          const hasNextConnector = idx < day.stops.length - 1 || Boolean(stop.transitToNext);
+
+          return `
+            <div class="relative">
+              <!-- Stop Card -->
+              <div class="bg-white rounded-2xl border ${isDone ? "border-emerald-200 bg-emerald-50/30" : "border-slate-200"} p-3.5 sm:p-4 shadow-sm transition">
+                <div class="flex items-start gap-3">
+                  <!-- Stop Number Badge + Check-off Checkbox -->
+                  <div class="flex flex-col items-center gap-2 shrink-0 pt-0.5">
+                    <span class="w-7 h-7 rounded-full ${isDone ? "bg-emerald-600" : "bg-teal-600"} text-white text-xs font-extrabold flex items-center justify-center shadow-xs">
+                      ${idx + 1}
+                    </span>
+                    <label class="inline-flex items-center cursor-pointer" title="Mark stop completed">
+                      <input
+                        type="checkbox"
+                        data-stop-check="${escapeHtml(stop.id)}"
+                        ${isDone ? "checked" : ""}
+                        class="stop-checkbox w-4 h-4 rounded border-slate-300 text-teal-600 focus:ring-teal-500 cursor-pointer"
+                      />
+                    </label>
+                  </div>
+
+                  <!-- Stop Content -->
+                  <div class="flex-1 min-w-0">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <span class="inline-block text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700">
+                        ${escapeHtml(stop.time)}
+                      </span>
+                      <span class="text-[11px] font-semibold text-teal-700">
+                        ${escapeHtml(stop.category || "Stop")}
+                      </span>
+                    </div>
+
+                    <h3 class="mt-1 text-sm sm:text-base font-bold ${isDone ? "line-through text-slate-400" : "text-slate-900"}">
+                      ${escapeHtml(stop.title)}
+                    </h3>
+
+                    <p class="mt-1 text-xs text-slate-600 leading-relaxed">
+                      ${escapeHtml(stop.details)}
+                    </p>
+
+                    <!-- Saved Personal Note Display -->
+                    ${
+                      noteText
+                        ? `<div class="mt-2.5 px-3 py-2 rounded-xl bg-amber-50/90 border border-amber-200/80 text-xs text-amber-950">
+                             <span class="font-bold">Note:</span> ${escapeHtml(noteText)}
+                           </div>`
+                        : ""
+                    }
+
+                    <!-- Edit / Add Note Action -->
+                    <div class="mt-2.5 flex items-center justify-between gap-2">
+                      <button
+                        type="button"
+                        data-note-toggle="${escapeHtml(stop.id)}"
+                        class="edit-note-btn text-xs font-bold text-teal-700 hover:text-teal-900 cursor-pointer"
+                      >
+                        ${noteText ? "Edit Note" : "+ Add Note"}
+                      </button>
+                      ${isDone ? `<span class="text-[11px] font-bold text-emerald-700">✓ Completed</span>` : ""}
+                    </div>
+
+                    <!-- Inline Note Editor (Hidden until toggled) -->
+                    <div id="note-editor-${escapeHtml(stop.id)}" class="hidden mt-2.5 pt-2.5 border-t border-slate-100 space-y-2">
+                      <textarea
+                        id="note-input-${escapeHtml(stop.id)}"
+                        rows="2"
+                        placeholder="Write booking reference, gate code, or reminder..."
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500"
+                      >${escapeHtml(noteText)}</textarea>
+                      <div class="flex items-center justify-end gap-2">
+                        <button
+                          type="button"
+                          data-note-cancel="${escapeHtml(stop.id)}"
+                          class="cancel-note-btn px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer"
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          type="button"
+                          data-note-save="${escapeHtml(stop.id)}"
+                          class="save-note-btn px-3.5 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold cursor-pointer"
+                        >
+                          Save Note
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Vertical Drive / Transit Connector Between Stops -->
+              ${
+                hasNextConnector && stop.transitToNext
+                  ? `<div class="flex items-center gap-3 py-2 pl-3.5">
+                       <div class="w-0.5 h-5 bg-teal-300 ml-3"></div>
+                       <div class="text-[11px] font-medium text-slate-500 bg-slate-100/90 border border-slate-200/80 px-2.5 py-1 rounded-full">
+                         ↳ ${escapeHtml(stop.transitToNext)}
+                       </div>
+                     </div>`
+                  : `<div class="h-2.5"></div>`
+              }
+            </div>
+          `;
+        })
+        .join("");
+
+      // Bind stop check-off checkboxes
+      container.querySelectorAll(".stop-checkbox").forEach((cb) => {
+        cb.addEventListener("change", () => {
+          const stopId = cb.getAttribute("data-stop-check");
+          appState.completedStops[stopId] = cb.checked;
+          saveState();
+          renderTimeline();
+          renderStatusStrip();
+        });
+      });
+
+      // Bind note toggle / save / cancel
+      container.querySelectorAll(".edit-note-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const stopId = btn.getAttribute("data-note-toggle");
+          const editor = document.getElementById(`note-editor-${stopId}`);
+          if (editor) {
+            editor.classList.toggle("hidden");
+            const input = document.getElementById(`note-input-${stopId}`);
+            if (!editor.classList.contains("hidden") && input) input.focus();
+          }
+        });
+      });
+
+      container.querySelectorAll(".cancel-note-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const stopId = btn.getAttribute("data-note-cancel");
+          const editor = document.getElementById(`note-editor-${stopId}`);
+          if (editor) editor.classList.add("hidden");
+        });
+      });
+
+      container.querySelectorAll(".save-note-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const stopId = btn.getAttribute("data-note-save");
+          const input = document.getElementById(`note-input-${stopId}`);
+          if (input) {
+            const val = input.value.trim();
+            if (val) {
+              appState.notes[stopId] = val;
+            } else {
+              delete appState.notes[stopId];
+            }
+            saveState();
+            renderTimeline();
+            showToast(val ? "Note saved." : "Note removed.");
+          }
+        });
+      });
+    }
+
+    function renderStaysAndChecklist() {
+      const staysEl = document.getElementById("stays-list");
+      const checklistEl = document.getElementById("checklist-items");
+      const progressEl = document.getElementById("checklist-progress");
+
+      staysEl.innerHTML = appState.stays
+        .map((s) => `
+          <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-extrabold text-teal-800">${escapeHtml(s.nightLabel)} • ${escapeHtml(s.location)}</span>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white border border-slate-200 text-slate-700">
+                ${escapeHtml(s.groupSetup)}
+              </span>
+            </div>
+            <p class="mt-1.5 text-xs font-bold text-slate-900">Options: ${escapeHtml(s.options)}</p>
+            <p class="mt-1 text-xs text-slate-600">${escapeHtml(s.tip)}</p>
+          </div>
+        `)
+        .join("");
+
+      const doneTotal = appState.checklist.filter((c) => !!c.done).length;
+      progressEl.textContent = `${doneTotal} / ${appState.checklist.length}`;
+
+      checklistEl.innerHTML = appState.checklist
+        .map((item) => `
+          <label class="flex items-start gap-3 p-2.5 rounded-xl border border-slate-200/80 hover:bg-slate-50 cursor-pointer transition">
+            <input
+              type="checkbox"
+              data-chk-id="${escapeHtml(item.id)}"
+              ${item.done ? "checked" : ""}
+              class="prep-checkbox mt-0.5 w-4 h-4 rounded border-slate-300 text-teal-600 focus:ring-teal-500 cursor-pointer shrink-0"
+            />
+            <span class="text-xs font-medium ${item.done ? "line-through text-slate-400" : "text-slate-800"}">
+              ${escapeHtml(item.text)}
+            </span>
+          </label>
+        `)
+        .join("");
+
+      checklistEl.querySelectorAll(".prep-checkbox").forEach((cb) => {
+        cb.addEventListener("change", () => {
+          const id = cb.getAttribute("data-chk-id");
+          const target = appState.checklist.find((x) => x.id === id);
+          if (target) {
+            target.done = cb.checked;
+            saveState();
+            renderStaysAndChecklist();
+          }
+        });
+      });
+    }
+
+    // =========================================================================
+    // 4. TAB SWITCHING, CUSTOM STOP CREATION & RESET
+    // =========================================================================
+    function switchTab(tab) {
+      activeTab = tab;
+      const tabTimeline = document.getElementById("tab-timeline");
+      const tabStays = document.getElementById("tab-stays");
+      const viewTimeline = document.getElementById("view-timeline");
+      const viewStays = document.getElementById("view-stays");
+      const pillsBar = document.getElementById("day-pills-bar");
+
+      if (tab === "timeline") {
+        tabTimeline.className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-teal-700 shadow-sm transition cursor-pointer";
+        tabStays.className = "px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer";
+        tabTimeline.setAttribute("aria-selected", "true");
+        tabStays.setAttribute("aria-selected", "false");
+        viewTimeline.classList.remove("hidden");
+        viewStays.classList.add("hidden");
+        pillsBar.classList.remove("hidden");
+        renderTimeline();
+      } else {
+        tabStays.className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-teal-700 shadow-sm transition cursor-pointer";
+        tabTimeline.className = "px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer";
+        tabStays.setAttribute("aria-selected", "true");
+        tabTimeline.setAttribute("aria-selected", "false");
+        viewStays.classList.remove("hidden");
+        viewTimeline.classList.add("hidden");
+        pillsBar.classList.add("hidden");
+        renderStaysAndChecklist();
+      }
+    }
+
+    function setupEvents() {
+      document.getElementById("tab-timeline").addEventListener("click", () => switchTab("timeline"));
+      document.getElementById("tab-stays").addEventListener("click", () => switchTab("stays"));
+
+      const toggleBtn = document.getElementById("toggle-add-stop-btn");
+      const form = document.getElementById("add-stop-form");
+      const cancelBtn = document.getElementById("cancel-add-stop-btn");
+
+      toggleBtn.addEventListener("click", () => {
+        populateDaySelect();
+        form.classList.toggle("hidden");
+        if (!form.classList.contains("hidden")) {
+          document.getElementById("new-stop-title").focus();
+        }
+      });
+
+      cancelBtn.addEventListener("click", () => {
+        form.reset();
+        form.classList.add("hidden");
+      });
+
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const dayNum = Number(document.getElementById("new-stop-day").value);
+        const timeVal = document.getElementById("new-stop-time").value.trim() || "Flexible";
+        const titleVal = document.getElementById("new-stop-title").value.trim();
+        const transitVal = document.getElementById("new-stop-transit").value.trim();
+        const noteVal = document.getElementById("new-stop-note").value.trim();
+
+        if (!titleVal) {
+          showToast("Please enter a stop name.");
+          return;
+        }
+
+        const targetDay = appState.days.find((d) => d.dayNum === dayNum);
+        if (!targetDay) return;
+
+        const newStopId = `custom-${dayNum}-${Date.now()}`;
+        targetDay.stops.push({
+          id: newStopId,
+          time: timeVal,
+          title: titleVal,
+          category: "Custom Stop",
+          details: "Custom stop added to your itinerary.",
+          transitToNext: transitVal
+        });
+
+        if (noteVal) {
+          appState.notes[newStopId] = noteVal;
+        }
+
+        saveState();
+        selectedDay = dayNum;
+        form.reset();
+        form.classList.add("hidden");
+        renderAll();
+        showToast(`Added "${titleVal}" to Day ${dayNum}.`);
+      });
+
+      document.getElementById("reset-data-btn").addEventListener("click", () => {
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+        } catch (err) {
+          // Ignore storage errors
+        }
+        appState = structuredCloneFallback(DEFAULT_DATA);
+        selectedDay = 1;
+        renderAll();
+        showToast("Itinerary reset to default schedule.");
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    // Boot App
+    window.addEventListener("DOMContentLoaded", () => {
+      setupEvents();
+      renderAll();
+    });
+  </script>
 </body>
 </html>
